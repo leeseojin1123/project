@@ -33,7 +33,17 @@ let animationFrame = null;
 
 
 // 메뉴 목록 가져오기
+
+// 현재 선택된 프리셋의 메뉴
+let activePresetMenus = null;
+
+// 메뉴 목록 가져오기
 function getMenuList() {
+
+    // 프리셋이 선택되어 있으면 프리셋 메뉴 사용
+    if (activePresetMenus !== null) {
+        return activePresetMenus;
+    }
 
     if (selectedCategory === "상관없음") {
         return Object.values(menus).flat();
@@ -41,6 +51,7 @@ function getMenuList() {
 
     return menus[selectedCategory] || [];
 }
+
 
 
 // 룰렛 그리기
@@ -159,7 +170,8 @@ categories.forEach(button => {
 
         selectedCategory =
             button.textContent.trim();
-
+activePresetMenus = null;
+activePresetId = null;
         categories.forEach(btn => {
             btn.classList.remove("selected");
         });
@@ -350,7 +362,164 @@ function showRestaurantRecommendations(menu) {
     }
     section.append(list);
 }
+// ===================================
+// 프리셋 관리 기능
+// ===================================
 
+// 페이지를 새로고침하면 초기화되는 임시 저장 공간
+let presets = [];
+
+const presetNameInput = document.getElementById("presetName");
+const presetMenusInput = document.getElementById("presetMenus");
+const savePresetBtn = document.getElementById("savePresetBtn");
+const presetContainer = document.getElementById("presetContainer");
+
+// 프리셋 목록 화면에 표시
+function renderPresets() {
+    presetContainer.innerHTML = "";
+
+    if (presets.length === 0) {
+        presetContainer.textContent = "저장된 프리셋이 없습니다.";
+        return;
+    }
+
+    presets.forEach((preset, index) => {
+        const card = document.createElement("div");
+        card.className = "preset-card";
+
+        const title = document.createElement("h4");
+        title.textContent = preset.name;
+
+        const menuText = document.createElement("p");
+        menuText.textContent = preset.menus.join(", ");
+
+        // 불러오기 버튼
+        const useButton = document.createElement("button");
+        useButton.textContent = "불러오기";
+
+        useButton.addEventListener("click", () => {
+            activePresetMenus = [...preset.menus];
+            activePresetId = preset.id;
+            selectedCategory = "사용자 프리셋";
+
+            categories.forEach(button =>
+                button.classList.remove("selected")
+            );
+
+            currentRotation = 0;
+            applyRotation();
+            drawRoulette();
+
+            resultText.textContent =
+                `${preset.name} 프리셋이 적용되었습니다.`;
+
+            clearRestaurantRecommendations();
+        });
+
+        // 수정 버튼
+        const editButton = document.createElement("button");
+        editButton.textContent = "수정";
+
+        editButton.addEventListener("click", () => {
+            const newName = prompt("새 프리셋 이름", preset.name);
+            if (newName === null) return;
+
+            const newMenus = prompt(
+                "음식 메뉴를 쉼표로 구분해 입력하세요.",
+                preset.menus.join(", ")
+            );
+
+            if (newMenus === null) return;
+
+            const menuList = newMenus
+                .split(",")
+                .map(menu => menu.trim())
+                .filter(menu => menu.length > 0);
+
+            if (newName.trim() === "" || menuList.length === 0) {
+                alert("이름과 음식 메뉴를 모두 입력해 주세요.");
+                return;
+            }
+
+            preset.name = newName.trim();
+            preset.menus = menuList;
+
+            if (activePresetId === preset.id) {
+                activePresetMenus = [...menuList];
+                currentRotation = 0;
+                applyRotation();
+                drawRoulette();
+            }
+
+            renderPresets();
+        });
+
+        // 삭제 버튼
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "삭제";
+
+        deleteButton.addEventListener("click", () => {
+            if (!confirm(`"${preset.name}" 프리셋을 삭제할까요?`)) {
+                return;
+            }
+
+            presets.splice(index, 1);
+
+            if (activePresetId === preset.id) {
+                activePresetMenus = null;
+                activePresetId = null;
+                selectedCategory = "상관없음";
+
+                categories.forEach(button =>
+                    button.classList.remove("selected")
+                );
+
+                currentRotation = 0;
+                applyRotation();
+                drawRoulette();
+            }
+
+            renderPresets();
+        });
+
+        card.append(title, menuText, useButton, editButton, deleteButton);
+        presetContainer.append(card);
+    });
+}
+
+// 새 프리셋 저장
+savePresetBtn.addEventListener("click", () => {
+    const name = presetNameInput.value.trim();
+
+    const menuList = presetMenusInput.value
+        .split(",")
+        .map(menu => menu.trim())
+        .filter(menu => menu.length > 0);
+
+    if (name === "") {
+        alert("프리셋 이름을 입력해 주세요.");
+        return;
+    }
+
+    if (menuList.length === 0) {
+        alert("음식 메뉴를 하나 이상 입력해 주세요.");
+        return;
+    }
+
+    presets.push({
+        id: Date.now(),
+        name: name,
+        menus: menuList
+    });
+
+    presetNameInput.value = "";
+    presetMenusInput.value = "";
+
+    renderPresets();
+    alert("프리셋이 생성되었습니다!");
+});
+
+renderPresets();
 // 최초 실행
 drawRoulette();
 

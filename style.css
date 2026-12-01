@@ -216,3 +216,52 @@ button:hover {
     }
 
 }
+
+/* 프리셋 관리 영역 */
+.preset-manager {
+    margin-top: 35px;
+    padding: 25px;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+}
+
+/* 프리셋 입력 영역 */
+.preset-form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+/* 프리셋 입력창 */
+.preset-form input,
+.preset-form textarea {
+    width: 100%;
+    max-width: 420px;
+    box-sizing: border-box;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 15px;
+}
+
+/* 음식 메뉴 입력창 */
+.preset-form textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+/* 프리셋 저장 버튼 */
+#savePresetBtn {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 7px;
+    background-color: #333;
+    color: white;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+#savePresetBtn:hover {
+    background-color: #555;
+}

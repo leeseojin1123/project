@@ -38,6 +38,38 @@
             <h2>추천 결과</h2>
             <p id="resultText">추천 메뉴가 여기에 표시됩니다.</p>
         </section>
+
+<section class="preset-manager">
+    <h2>프리셋 관리</h2>
+    <p>나만의 음식 메뉴 프리셋을 만들고 관리해 보세요.</p>
+
+    <div class="preset-form">
+        <h3>새 프리셋 만들기</h3>
+
+        <label for="presetName">프리셋 이름</label>
+        <input
+            type="text"
+            id="presetName"
+            placeholder="예: 나만의 야식"
+        >
+
+        <label for="presetMenus">음식 메뉴</label>
+        <textarea
+            id="presetMenus"
+            placeholder="치킨, 피자, 떡볶이"
+        ></textarea>
+
+        <button id="savePresetBtn">프리셋 저장</button>
+    </div>
+
+    <div class="preset-list">
+        <h3>저장된 프리셋</h3>
+        <div id="presetContainer">
+            <p>저장된 프리셋이 없습니다.</p>
+        </div>
+    </div>
+</section>
+
     </main>
 
     <script src="script.js"></script>
