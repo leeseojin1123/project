@@ -306,6 +306,75 @@ const ERICA_RESTAURANTS = [
         // 거리 출처: 다이닝코드 상세 페이지의 정문사거리 출발 도보 안내.
         // https://www.diningcode.com/profile.php?rid=H4wCiSABRQGs
         mapUrl: "https://map.kakao.com/link/map/면식당%20안산한양대점,37.2992148,126.8386454"
+    },
+    {
+        name: "셀분식 본점",
+        menus: ["비빔밥", "김밥", "라볶이"],
+        address: "경기 안산시 상록구 성안3길 14",
+        locationNote: "꿈동산공원 옆",
+        mapUrl: "https://map.kakao.com/link/map/셀분식%20본점,37.3023595,126.839312",
+        menuDetails: {"비빔밥": "돌솥비빔밥", "김밥": "참치김밥"},
+        // 메뉴·주소 출처: https://m.blog.naver.com/idkwtdn/223462195256 · https://m.blog.naver.com/kdkq1004/222785891255
+    },
+    {
+        name: "두루정 안산한양대점",
+        menus: ["불고기"],
+        address: "경기 안산시 상록구 성안길 78-1, 103~104호",
+        locationNote: "ERICA 정문 근처",
+        mapQuery: "두루정 안산한양대점",
+        menuDetails: {"불고기": "간장 불고기 두루치기"},
+        // 메뉴·주소 출처: https://www.diningcode.com/profile.php?rid=VaAerDU0zGn0
+    },
+    {
+        name: "도야짬뽕 안산한양대점",
+        menus: ["짜장면", "짬뽕", "볶음밥"],
+        address: "경기 안산시 상록구 한양대학로 70-1, 102호",
+        locationNote: "ERICA 정문 근처",
+        mapQuery: "도야짬뽕 안산한양대점",
+        // 메뉴·주소 출처: https://www.diningcode.com/profile.php?rid=lqqpbwyA6CZz
+    },
+    {
+        name: "보배반점 안산한양대점",
+        menus: ["짜장면", "짬뽕", "볶음밥"],
+        address: "경기 안산시 상록구 한양대학로 66, 104~106호",
+        locationNote: "ERICA 정문 앞",
+        mapQuery: "보배반점 안산한양대점",
+        // 메뉴·주소 출처: https://www.diningcode.com/profile.php?rid=vzEUC27rgEP8
+    },
+    {
+        name: "육회바른연어 안산한양대점",
+        menus: ["초밥"],
+        address: "경기 안산시 상록구 한양대학로 60, 108·109호",
+        locationNote: "ERICA 정문 앞",
+        mapQuery: "육회바른연어 안산한양대점",
+        menuDetails: {"초밥": "육회·연어·스테이크 모둠초밥"},
+        // 메뉴·주소 출처: https://www.diningcode.com/profile.php?rid=Kth6kFvme6ht
+    },
+    {
+        name: "파앤피파스타하우스 한양대에리카점",
+        menus: ["파스타", "피자"],
+        address: "경기 안산시 상록구 학사2길 6, 1층",
+        locationNote: "ERICA 정문 맞은편 골목",
+        mapUrl: "https://m.place.naver.com/restaurant/1504552169/location",
+        // 메뉴·주소 출처: https://m.place.naver.com/place/1504552169
+    },
+    {
+        name: "투파인드피터 한양대에리카점",
+        menus: ["파스타", "스테이크"],
+        address: "경기 안산시 상록구 성안길 97, 1층",
+        locationNote: "정문 앞 성안길",
+        mapQuery: "투파인드피터 한양대에리카점",
+        menuDetails: {"스테이크": "비프 살치살 스테이크"},
+        // 메뉴·주소 출처: https://www.diningcode.com/profile.php?rid=igRkDBVAKKhW
+    },
+    {
+        name: "명가떡볶이",
+        menus: ["떡볶이", "김밥"],
+        address: "경기 안산시 상록구 한양대학로 47, 1층",
+        locationNote: "ERICA 정문 앞",
+        mapQuery: "안산 한양대학로 47 명가떡볶이",
+        menuDetails: {"떡볶이": "즉석떡볶이"},
+        // 메뉴·주소 출처: https://m.blog.naver.com/yek72042/223725999665
     }
 ];
 
@@ -324,8 +393,11 @@ function showRestaurantRecommendations(menu) {
 
     const list = document.createElement("ul");
     const matches = ERICA_RESTAURANTS
-        .filter(place => place.menus.includes(menu) && place.distanceM <= 1500)
-        .sort((a, b) => a.distanceM - b.distanceM)
+        // 도보 거리가 없으면 정문 인근 위치를 확인한 매장만 목록에 둡니다.
+        .filter(place => place.menus.includes(menu) && (
+            Number.isFinite(place.distanceM) ? place.distanceM <= 1500 : Boolean(place.locationNote)
+        ))
+        .sort((a, b) => (a.distanceM ?? Infinity) - (b.distanceM ?? Infinity))
         .slice(0, 3);
 
     if (matches.length === 0) {
@@ -341,9 +413,14 @@ function showRestaurantRecommendations(menu) {
 
     for (const place of matches) {
         const item = document.createElement("li");
-        item.textContent = `${place.name} · ${place.address} · 정문사거리에서 도보 약 ${place.distanceM}m `;
+        const location = Number.isFinite(place.distanceM)
+            ? `정문사거리에서 도보 약 ${place.distanceM}m`
+            : place.locationNote;
+        const menuDetail = place.menuDetails?.[menu];
+        item.textContent = [place.name, menuDetail, place.address, location]
+            .filter(Boolean).join(" · ") + " ";
         const map = document.createElement("a");
-        map.href = place.mapUrl;
+        map.href = place.mapUrl ?? `https://map.kakao.com/link/search/${encodeURIComponent(place.mapQuery)}`;
         map.textContent = "지도에서 보기";
         item.append(map);
         list.append(item);
